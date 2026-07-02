@@ -69,6 +69,12 @@
         </Grid>
     </Shell.FlyoutHeader>
 
+    <FlyoutItem Title="{extensions:Translate Key=Nav_MyProfile}" Route="MyProfile">
+        <ShellContent
+            ContentTemplate="{DataTemplate views:MyProfilePage}"
+            Route="Myprofilecontent" />
+    </FlyoutItem>
+
     <FlyoutItem Route="home" FlyoutDisplayOptions="AsMultipleItems">
 
         <ShellContent

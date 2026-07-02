@@ -72,5 +72,7 @@
     <Color x:Key="AvatarBackground">#607D8B</Color>
     <Color x:Key="CardStroke">#BDBDBD</Color>
     <Color x:Key="DangerColor">Red</Color>
+    <Color x:Key="ColorDark">Black</Color>
+    <Color x:Key="ColorLight">White</Color>
     
 </ResourceDictionary>

@@ -15,17 +15,25 @@ namespace ChronicleOnline
             builder
                 .UseMauiApp<App>()
                 .UseMauiCommunityToolkit()
+                .UseMauiCommunityToolkitCamera()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
-                PickerHandler.Mapper.AppendToMapping("Borderless", (handler, view) =>
-                {
+            PickerHandler.Mapper.AppendToMapping("Borderless", (handler, view) =>
+            {
 #if ANDROID
-                    handler.PlatformView.Background = null;
+                 handler.PlatformView.Background = null;
 #endif
-                });
+            });
+
+            EntryHandler.Mapper.AppendToMapping("Borderless", (handler, view) =>
+            {
+#if ANDROID
+                handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+#endif
+            });
 
 
 #if DEBUG

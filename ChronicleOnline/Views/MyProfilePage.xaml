@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ChronicleOnline.Views.MyProfilePage"
+             xmlns:vm="clr-namespace:ChronicleOnline.ViewModels"
+             xmlns:extensions="clr-namespace:ChronicleOnline.Extensions"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:converters="clr-namespace:ChronicleOnline.Converters"
+             Title="MyProfilePage"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight},
+                                   Dark={StaticResource PageBackgroundDark}}">
+
+    <ContentPage.BindingContext>
+        <vm:MyProfileViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.Resources>
+        <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+    </ContentPage.Resources>
+
+    <Grid>
+        <VerticalStackLayout Padding="30" Spacing="20" VerticalOptions="Start">
+
+            <Border
+                HeightRequest="150"
+                WidthRequest="150"
+                StrokeThickness="1"
+                StrokeShape="Ellipse"
+                HorizontalOptions="Center">
+                <Image
+                    Aspect="AspectFill"
+                    HeightRequest="150"
+                    WidthRequest="150"
+                    Source="{Binding Profile.PictureSource}" />
+            </Border>
+
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="15">
+                <Button Text="Upload Picture" Command="{Binding UploadPictureCommand}" />
+                <Button Text="Take Picture" Command="{Binding OpenCameraCommand}" />
+            </HorizontalStackLayout>
+
+            <Border
+                IsVisible="{Binding IsNameConfirmed, Converter={StaticResource InvertedBoolConverter}}"
+                Padding="16,4"
+                StrokeThickness="1"
+                Stroke="#D0D0D0"
+                BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2A2A2A}"
+                HorizontalOptions="Center"
+                WidthRequest="280">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="24" />
+                </Border.StrokeShape>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <Entry
+                        Grid.Column="0"
+                        Placeholder="Enter your name"
+                        Text="{Binding Profile.Name}"
+                        ReturnCommand="{Binding ConfirmNameCommand}"
+                        HorizontalTextAlignment="Start"
+                        VerticalOptions="Center"
+                        BackgroundColor="Transparent"/>
+
+                    <Button
+                        Grid.Column="1"
+                        Text="OK"
+                        Padding="14,6"
+                        CornerRadius="16"
+                        FontSize="13"
+                        Command="{Binding ConfirmNameCommand}" />
+                </Grid>
+            </Border>
+
+            <HorizontalStackLayout
+                IsVisible="{Binding IsNameConfirmed}"
+                HorizontalOptions="Center"
+                Spacing="8">
+                <Label
+                    Text="{Binding Profile.Name}"
+                    FontSize="20"
+                    FontAttributes="Bold"
+                    VerticalOptions="Center" />
+
+                <Button
+                    Text="Edit"
+                    FontSize="12"
+                    Padding="10,4"
+                    BackgroundColor="Transparent"
+                    Command="{Binding EditNameCommand}" />
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+
+        <Grid IsVisible="{Binding IsCameraVisible}" BackgroundColor="Black">
+            <toolkit:CameraView
+                x:Name="ProfileCameraView"
+                SelectedCamera="{Binding SelectedCamera}"
+                MediaCaptured="OnMediaCaptured"
+                HorizontalOptions="Fill"
+                VerticalOptions="Fill" />
+
+            <HorizontalStackLayout
+                Padding="20"
+                Spacing="20"
+                HorizontalOptions="Center"
+                VerticalOptions="End">
+                <Button Text="Cancel" Command="{Binding CancelCameraCommand}" />
+                <Button Text="Capture" Clicked="OnCaptureClicked" />
+                <Button Text="Switch" Command="{Binding SwitchCameraCommand}" />
+            </HorizontalStackLayout>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>
