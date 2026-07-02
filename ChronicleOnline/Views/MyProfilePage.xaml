@@ -3,8 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="ChronicleOnline.Views.MyProfilePage"
              xmlns:vm="clr-namespace:ChronicleOnline.ViewModels"
-             xmlns:extensions="clr-namespace:ChronicleOnline.Extensions"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:converters="clr-namespace:ChronicleOnline.Converters"
              Title="MyProfilePage"
              BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight},
@@ -91,11 +89,10 @@
 
         </VerticalStackLayout>
 
-        <Grid IsVisible="{Binding IsCameraVisible}" BackgroundColor="Black">
-            <toolkit:CameraView
-                x:Name="ProfileCameraView"
-                SelectedCamera="{Binding SelectedCamera}"
-                MediaCaptured="OnMediaCaptured"
+        <Grid IsVisible="{Binding IsPreviewVisible}" BackgroundColor="Black">
+            <Image
+                Source="{Binding PreviewImageSource}"
+                Aspect="AspectFit"
                 HorizontalOptions="Fill"
                 VerticalOptions="Fill" />
 
@@ -104,9 +101,9 @@
                 Spacing="20"
                 HorizontalOptions="Center"
                 VerticalOptions="End">
-                <Button Text="Cancel" Command="{Binding CancelCameraCommand}" />
-                <Button Text="Capture" Clicked="OnCaptureClicked" />
-                <Button Text="Switch" Command="{Binding SwitchCameraCommand}" />
+                <Button Text="Cancel" Command="{Binding CancelPreviewCommand}" />
+                <Button Text="Retake" Command="{Binding RetakePictureCommand}" />
+                <Button Text="Use Photo" Command="{Binding UsePhotoCommand}" />
             </HorizontalStackLayout>
         </Grid>
 

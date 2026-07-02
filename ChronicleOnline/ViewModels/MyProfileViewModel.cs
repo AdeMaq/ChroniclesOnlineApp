@@ -3,18 +3,16 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ChronicleOnline.Models;
-using CommunityToolkit.Maui.Core;
-using CommunityToolkit.Maui.Views;
 using Microsoft.Maui.Controls;
 
 namespace ChronicleOnline.ViewModels
 {
     public class MyProfileViewModel : INotifyPropertyChanged
     {
-        private bool _isCameraVisible;
+        private bool _isPreviewVisible;
         private bool _isNameConfirmed;
-        private CameraInfo? _selectedCamera;
-        private IReadOnlyList<CameraInfo>? _availableCameras = new List<CameraInfo>();
+        private ImageSource? _previewImageSource;
+        private byte[]? _capturedBytes;
 
         public event PropertyChangedEventHandler? PropertyChanged;
         private void OnPropertyChanged([CallerMemberName] string? name = null) =>
@@ -22,47 +20,60 @@ namespace ChronicleOnline.ViewModels
 
         public Profile Profile { get; } = new Profile();
 
-        public bool IsCameraVisible
+        public bool IsPreviewVisible
         {
-            get => _isCameraVisible;
-            set { if (_isCameraVisible != value) 
-                
-                    _isCameraVisible = value; 
-                    OnPropertyChanged();  
+            get => _isPreviewVisible;
+            set
+            {
+                if (_isPreviewVisible != value)
+                { 
+                    _isPreviewVisible = value; 
+                    OnPropertyChanged(); 
+                }
             }
         }
 
-        public CameraInfo? SelectedCamera
+        public ImageSource? PreviewImageSource
         {
-            get => _selectedCamera;
-            set { if (_selectedCamera != value) 
-                    _selectedCamera = value; 
-                    OnPropertyChanged(); 
+            get => _previewImageSource;
+            set
+            {
+                if (_previewImageSource != value)
+                { 
+                    _previewImageSource = 
+                        value; OnPropertyChanged(); 
+                }
             }
         }
 
         public bool IsNameConfirmed
         {
             get => _isNameConfirmed;
-            set { if (_isNameConfirmed != value) 
+            set 
+            { 
+                if (_isNameConfirmed != value) 
+                { 
                     _isNameConfirmed = value; 
                     OnPropertyChanged(); 
+                } 
             }
         }
 
         public ICommand UploadPictureCommand { get; }
         public ICommand OpenCameraCommand { get; }
-        public ICommand CancelCameraCommand { get; }
+        public ICommand UsePhotoCommand { get; }
+        public ICommand RetakePictureCommand { get; }
+        public ICommand CancelPreviewCommand { get; }
         public ICommand ConfirmNameCommand { get; }
         public ICommand EditNameCommand { get; }
-        public ICommand SwitchCameraCommand { get; }
 
         public MyProfileViewModel()
         {
             UploadPictureCommand = new Command(async () => await UploadPictureAsync());
-            OpenCameraCommand = new Command(async () => await OpenCameraAsync());
-            SwitchCameraCommand = new Command(async() => await SwitchCameraAsync());
-            CancelCameraCommand = new Command(() => IsCameraVisible = false);
+            OpenCameraCommand = new Command(async () => await CapturePictureAsync());
+            UsePhotoCommand = new Command(UsePhoto);
+            RetakePictureCommand = new Command(async () => await CapturePictureAsync());
+            CancelPreviewCommand = new Command(CancelPreview);
 
             ConfirmNameCommand = new Command(
                 execute: () => IsNameConfirmed = true,
@@ -90,20 +101,23 @@ namespace ChronicleOnline.ViewModels
                     "Cancel");
                 return;
             }
+
             var result = await MediaPicker.Default.PickPhotoAsync();
             if (result is null)
                 return;
 
-            using var stream = await result.OpenReadAsync();
-            using var ms = new MemoryStream();
-            await stream.CopyToAsync(ms);
-
-            Profile.PictureSource = ImageSource.FromStream(() => new MemoryStream(ms.ToArray()));
+            await LoadCapturedResultAsync(result);
         }
 
         [Obsolete]
-        private async Task OpenCameraAsync()
+        private async Task CapturePictureAsync()
         {
+            if (!MediaPicker.Default.IsCaptureSupported)
+            {
+                await Shell.Current.DisplayAlert("Not supported", "This device doesn't support photo capture.", "OK");
+                return;
+            }
+
             var status = await Permissions.RequestAsync<Permissions.Camera>();
             if (status != PermissionStatus.Granted)
             {
@@ -114,39 +128,41 @@ namespace ChronicleOnline.ViewModels
                 return;
             }
 
-            IsCameraVisible = true;
+            var result = await MediaPicker.Default.CapturePhotoAsync();
+            if (result is null)
+            {
+                IsPreviewVisible = false;
+                return;
+            }
+
+            await LoadCapturedResultAsync(result);
         }
 
-        public async Task InitializeFrontCameraAsync(CameraView cameraView)
+        private async Task LoadCapturedResultAsync(FileResult result)
         {
-            _availableCameras = await cameraView.GetAvailableCameras(CancellationToken.None);
-            SelectedCamera = _availableCameras.FirstOrDefault(c => c.Position == CameraPosition.Front)
-                              ?? _availableCameras.FirstOrDefault();
-        }
-
-        public void OnPhotoCaptured(Stream mediaStream)
-        {
+            using var stream = await result.OpenReadAsync();
             using var ms = new MemoryStream();
-            mediaStream.CopyTo(ms);
-            Profile.PictureSource = ImageSource.FromStream(() => new MemoryStream(ms.ToArray()));
-            IsCameraVisible = false;
+            await stream.CopyToAsync(ms);
+            _capturedBytes = ms.ToArray();
+
+            PreviewImageSource = ImageSource.FromStream(() => new MemoryStream(_capturedBytes));
+            IsPreviewVisible = true;
         }
 
-        private async Task SwitchCameraAsync()
+        private void UsePhoto()
         {
-            if (_availableCameras is null || _availableCameras.Count < 2)
+            if (_capturedBytes is null)
                 return;
 
-            var backCamera = _availableCameras.FirstOrDefault(c => c.Position == CameraPosition.Rear);
-            var frontCamera = _availableCameras.FirstOrDefault(c => c.Position == CameraPosition.Front);
-            if (SelectedCamera?.Position == CameraPosition.Front && backCamera != null)
-            {
-                SelectedCamera = backCamera;
-            }
-            else if (SelectedCamera?.Position == CameraPosition.Rear && frontCamera != null)
-            {
-                SelectedCamera = frontCamera;
-            }
+            Profile.PictureSource = ImageSource.FromStream(() => new MemoryStream(_capturedBytes));
+            IsPreviewVisible = false;
+        }
+
+        private void CancelPreview()
+        {
+            _capturedBytes = null;
+            PreviewImageSource = null;
+            IsPreviewVisible = false;
         }
     }
 }
