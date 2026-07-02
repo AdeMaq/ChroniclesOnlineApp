@@ -16,6 +16,7 @@ namespace ChronicleOnline
             Routing.RegisterRoute(nameof(OvertimePage), typeof(OvertimePage));
             Routing.RegisterRoute(nameof(TaFireReportingPage), typeof(TaFireReportingPage));
             Routing.RegisterRoute(nameof(BookHolidayPage), typeof(BookHolidayPage));
+            Routing.RegisterRoute(nameof(MyProfilePage), typeof(MyProfilePage));
 
             LanguagePicker.ItemsSource = LocalizationHelper.SupportedLanguages;
 

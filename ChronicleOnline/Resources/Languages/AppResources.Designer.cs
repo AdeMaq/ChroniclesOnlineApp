@@ -232,6 +232,15 @@ namespace ChronicleOnline.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to My Profile.
+        /// </summary>
+        internal static string Nav_MyProfile {
+            get {
+                return ResourceManager.GetString("Nav_MyProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Overtime.
         /// </summary>
         internal static string Nav_Overtime {
