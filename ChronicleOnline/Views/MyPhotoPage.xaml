@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ChronicleOnline.Views.MyPhotoPage"
+             xmlns:vm="clr-namespace:ChronicleOnline.ViewModels"
+             xmlns:converters="clr-namespace:ChronicleOnline.Converters"
+             xmlns:controls="clr-namespace:ChronicleOnline.Controls"
+             Title="Take Photo"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight},
+                                               Dark={StaticResource PageBackgroundDark}}">
+
+    <ContentPage.BindingContext>
+        <vm:MyPhotoViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.Resources>
+        <converters:BoolToAlignColorConverter x:Key="BoolToAlignColorConverter" />
+    </ContentPage.Resources>
+
+    <Grid>
+        <VerticalStackLayout IsVisible="{Binding IsIdle}"
+                             VerticalOptions="Center" HorizontalOptions="Center"
+                             Spacing="20">
+            <Button Text="Take Photo" Command="{Binding TakePhotoCommand}" />
+        </VerticalStackLayout>
+
+        <Grid IsVisible="{Binding IsCameraActive}">
+            <controls:FaceGuideCameraView x:Name="FaceCamera"
+                                           IsFaceAligned="{Binding IsFaceAligned, Mode=OneWayToSource}" />
+
+            <Border HeightRequest="400" WidthRequest="360"
+                    HorizontalOptions="Center" VerticalOptions="Center"
+                    StrokeThickness="4"
+                    Stroke="{Binding IsFaceAligned, Converter={StaticResource BoolToAlignColorConverter}}"
+                    BackgroundColor="Transparent">
+                <Border.StrokeShape>
+                    <Ellipse />
+                </Border.StrokeShape>
+            </Border>
+
+            <Button Text="Capture"
+                    IsEnabled="{Binding IsFaceAligned}"
+                    Command="{Binding CaptureCommand}"
+                    VerticalOptions="End" HorizontalOptions="Center" Margin="0,0,0,40" />
+        </Grid>
+
+        <Grid IsVisible="{Binding IsReview}">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="30">
+                <Border WidthRequest="300" HeightRequest="300"
+                        HorizontalOptions="Center"
+                        StrokeThickness="0">
+                    <Border.StrokeShape>
+                        <Ellipse />
+                    </Border.StrokeShape>
+                    <Image Source="{Binding CapturedImageSource}"
+                           Aspect="AspectFill"
+                           WidthRequest="300"
+                           HeightRequest="300" />
+                </Border>
+
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="60">
+                    <Button Text="✗" Command="{Binding RejectCommand}"
+                            BackgroundColor="IndianRed" TextColor="White"
+                            WidthRequest="70" HeightRequest="70" CornerRadius="35" />
+                    <Button Text="✓" Command="{Binding AcceptCommand}"
+                            BackgroundColor="MediumSeaGreen" TextColor="White"
+                            WidthRequest="70" HeightRequest="70" CornerRadius="35" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Grid>
+
+        <Grid IsVisible="{Binding IsProfileVisible}">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="20">
+                <Border WidthRequest="250" HeightRequest="250"
+                        HorizontalOptions="Center"
+                        StrokeThickness="2"
+                        Stroke="LightGray">
+                    <Border.StrokeShape>
+                        <Ellipse />
+                    </Border.StrokeShape>
+                    <Image Source="{Binding CapturedImageSource}"
+                           Aspect="AspectFill"
+                           WidthRequest="250"
+                           HeightRequest="250" />
+                </Border>
+                <Label Text="My Profile Picture"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+
+                <Button Text="Change Profile Picture"
+                        Command="{Binding TakePhotoCommand}"
+                        HorizontalOptions="Center"
+                        Margin="0,10,0,0" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <Button Text="Cancel"
+                Command="{Binding CancelCommand}"
+                IsVisible="{Binding IsCameraActive}"
+                VerticalOptions="Start" HorizontalOptions="Start" Margin="20,40,0,0" />
+
+    </Grid>
+</ContentPage>

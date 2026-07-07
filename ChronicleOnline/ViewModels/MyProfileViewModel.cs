@@ -26,9 +26,9 @@ namespace ChronicleOnline.ViewModels
             set
             {
                 if (_isPreviewVisible != value)
-                { 
-                    _isPreviewVisible = value; 
-                    OnPropertyChanged(); 
+                {
+                    _isPreviewVisible = value;
+                    OnPropertyChanged();
                 }
             }
         }
@@ -39,9 +39,9 @@ namespace ChronicleOnline.ViewModels
             set
             {
                 if (_previewImageSource != value)
-                { 
-                    _previewImageSource = 
-                        value; OnPropertyChanged(); 
+                {
+                    _previewImageSource =
+                        value; OnPropertyChanged();
                 }
             }
         }
@@ -49,13 +49,13 @@ namespace ChronicleOnline.ViewModels
         public bool IsNameConfirmed
         {
             get => _isNameConfirmed;
-            set 
-            { 
-                if (_isNameConfirmed != value) 
-                { 
-                    _isNameConfirmed = value; 
-                    OnPropertyChanged(); 
-                } 
+            set
+            {
+                if (_isNameConfirmed != value)
+                {
+                    _isNameConfirmed = value;
+                    OnPropertyChanged();
+                }
             }
         }
 
