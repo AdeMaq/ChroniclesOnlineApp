@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging;
 using ChronicleOnline.Resources.Languages;
 using ChronicleOnline.Services;
 using Microsoft.Maui.Handlers;
+using ChronicleOnline.ViewModels;
+using ChronicleOnline.Controls;
 
 namespace ChronicleOnline
 {
@@ -20,7 +22,13 @@ namespace ChronicleOnline
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                });
+                })
+#if ANDROID
+                .ConfigureMauiHandlers(h => h.AddHandler(typeof(FaceGuideCameraView), typeof(FaceGuideCameraViewHandler)))
+
+#endif
+                .RegisterViewModels();
+                
             PickerHandler.Mapper.AppendToMapping("Borderless", (handler, view) =>
             {
 #if ANDROID
@@ -36,11 +44,19 @@ namespace ChronicleOnline
             });
 
 
+
 #if DEBUG
-            builder.Logging.AddDebug();
+        builder.Logging.AddDebug();
 #endif
 
             return builder.Build();
+        }
+        public static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)
+        {
+            builder.Services.AddSingleton<LiveStatusViewModel>();
+            builder.Services.AddSingleton<MyProfileViewModel>();
+
+            return builder;
         }
     }
 }
