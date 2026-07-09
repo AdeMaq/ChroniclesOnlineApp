@@ -18,6 +18,7 @@ namespace ChronicleOnline
             Routing.RegisterRoute(nameof(BookHolidayPage), typeof(BookHolidayPage));
             Routing.RegisterRoute(nameof(MyProfilePage), typeof(MyProfilePage));
             Routing.RegisterRoute(nameof(MyPhotoPage), typeof(MyPhotoPage));
+            Routing.RegisterRoute(nameof(PracticePhotoPage1), typeof(PracticePhotoPage1));
 
             LanguagePicker.ItemsSource = LocalizationHelper.SupportedLanguages;
 

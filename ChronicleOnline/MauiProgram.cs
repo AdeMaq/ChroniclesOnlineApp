@@ -24,8 +24,11 @@ namespace ChronicleOnline
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 })
 #if ANDROID
-                .ConfigureMauiHandlers(h => h.AddHandler(typeof(FaceGuideCameraView), typeof(FaceGuideCameraViewHandler)))
-
+                .ConfigureMauiHandlers(handlers =>
+                {
+                    handlers.AddHandler(typeof(FaceGuideCameraView), typeof(FaceGuideCameraViewHandler));
+                    handlers.AddHandler(typeof(FaceGuideCameraView1), typeof(FaceGuideCameraViewHandler1));
+                })
 #endif
                 .RegisterViewModels();
                 

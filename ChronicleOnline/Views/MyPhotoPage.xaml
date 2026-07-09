@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="ChronicleOnline.Views.MyPhotoPage"
              xmlns:vm="clr-namespace:ChronicleOnline.ViewModels"
-             xmlns:converters="clr-namespace:ChronicleOnline.Converters"
              xmlns:controls="clr-namespace:ChronicleOnline.Controls"
              Title="Take Photo"
              BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight},
@@ -13,10 +12,6 @@
         <vm:MyPhotoViewModel />
     </ContentPage.BindingContext>
 
-    <ContentPage.Resources>
-        <converters:BoolToAlignColorConverter x:Key="BoolToAlignColorConverter" />
-    </ContentPage.Resources>
-
     <Grid>
         <VerticalStackLayout IsVisible="{Binding IsIdle}"
                              VerticalOptions="Center" HorizontalOptions="Center"
@@ -25,38 +20,19 @@
         </VerticalStackLayout>
 
         <Grid IsVisible="{Binding IsCameraActive}">
-            <controls:FaceGuideCameraView x:Name="FaceCamera"
-                                           IsFaceAligned="{Binding IsFaceAligned, Mode=OneWayToSource}" />
-
-            <Border HeightRequest="400" WidthRequest="360"
-                    HorizontalOptions="Center" VerticalOptions="Center"
-                    StrokeThickness="4"
-                    Stroke="{Binding IsFaceAligned, Converter={StaticResource BoolToAlignColorConverter}}"
-                    BackgroundColor="Transparent">
-                <Border.StrokeShape>
-                    <Ellipse />
-                </Border.StrokeShape>
-            </Border>
+            <controls:FaceGuideCameraView x:Name="FaceCamera" />
 
             <Button Text="Capture"
-                    IsEnabled="{Binding IsFaceAligned}"
                     Command="{Binding CaptureCommand}"
                     VerticalOptions="End" HorizontalOptions="Center" Margin="0,0,0,40" />
         </Grid>
 
         <Grid IsVisible="{Binding IsReview}">
             <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="30">
-                <Border WidthRequest="300" HeightRequest="300"
-                        HorizontalOptions="Center"
-                        StrokeThickness="0">
-                    <Border.StrokeShape>
-                        <Ellipse />
-                    </Border.StrokeShape>
-                    <Image Source="{Binding CapturedImageSource}"
-                           Aspect="AspectFill"
-                           WidthRequest="300"
-                           HeightRequest="300" />
-                </Border>
+                <Image Source="{Binding CapturedImageSource}"
+                       Aspect="AspectFit"
+                       WidthRequest="300"
+                       HeightRequest="300" />
 
                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="60">
                     <Button Text="✗" Command="{Binding RejectCommand}"
@@ -71,18 +47,10 @@
 
         <Grid IsVisible="{Binding IsProfileVisible}">
             <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="20">
-                <Border WidthRequest="250" HeightRequest="250"
-                        HorizontalOptions="Center"
-                        StrokeThickness="2"
-                        Stroke="LightGray">
-                    <Border.StrokeShape>
-                        <Ellipse />
-                    </Border.StrokeShape>
-                    <Image Source="{Binding CapturedImageSource}"
-                           Aspect="AspectFill"
-                           WidthRequest="250"
-                           HeightRequest="250" />
-                </Border>
+                <Image Source="{Binding CapturedImageSource}"
+                       Aspect="AspectFit"
+                       WidthRequest="250"
+                       HeightRequest="250" />
                 <Label Text="My Profile Picture"
                        FontSize="24"
                        FontAttributes="Bold"
