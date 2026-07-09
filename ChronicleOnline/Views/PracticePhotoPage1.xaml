@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ChronicleOnline.Views.PracticePhotoPage1"
+             xmlns:vm="clr-namespace:ChronicleOnline.ViewModels"
+             xmlns:controls="clr-namespace:ChronicleOnline.Controls"
+             Title="Practice Custom Target Photo"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, 
+                               Dark={StaticResource PageBackgroundDark}}">
+
+    <ContentPage.BindingContext>
+        <vm:PracticePhotoViewModel1 />
+    </ContentPage.BindingContext>
+
+    <Grid>
+        <VerticalStackLayout IsVisible="{Binding IsIdle}"
+                             VerticalOptions="Center" HorizontalOptions="Center"
+                             Spacing="20">
+            <Button Text="Take Profile Photo" Command="{Binding TakePhotoCommand}" />
+        </VerticalStackLayout>
+
+        <Grid IsVisible="{Binding IsCameraActive}" x:Name="CameraContainer">
+            <controls:FaceGuideCameraView1 x:Name="FaceCamera" />
+
+            <GraphicsView Drawable="{Binding MaskEngine}" 
+                          InputTransparent="True" 
+                          VerticalOptions="Fill" 
+                          HorizontalOptions="Fill"/>
+
+            <Button Text="Capture"
+                    Command="{Binding CaptureCommand}"
+                    VerticalOptions="End" HorizontalOptions="Center" Margin="0,0,0,40" />
+        </Grid>
+
+        <Grid IsVisible="{Binding IsReview}">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="30">
+                <Image Source="{Binding CapturedImageSource}"
+                       Aspect="AspectFit"
+                       WidthRequest="300"
+                       HeightRequest="300" />
+
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="60">
+                    <Button Text="✗" Command="{Binding RejectCommand}"
+                            BackgroundColor="IndianRed" TextColor="White"
+                            WidthRequest="70" HeightRequest="70" CornerRadius="35" />
+                    <Button Text="✓" Command="{Binding AcceptCommand}"
+                            BackgroundColor="MediumSeaGreen" TextColor="White"
+                            WidthRequest="70" HeightRequest="70" CornerRadius="35" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Grid>
+
+        <Grid IsVisible="{Binding IsProfileVisible}">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="20">
+                <Image Source="{Binding CapturedImageSource}"
+                       Aspect="AspectFit"
+                       WidthRequest="250"
+                       HeightRequest="250" />
+                <Label Text="My Cropped Profile"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+
+                <Button Text="Change Profile Picture"
+                        Command="{Binding TakePhotoCommand}"
+                        HorizontalOptions="Center"
+                        Margin="0,10,0,0" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <Button Text="Cancel"
+                Command="{Binding CancelCommand}"
+                IsVisible="{Binding IsCameraActive}"
+                VerticalOptions="Start" HorizontalOptions="Start" Margin="20,40,0,0" />
+
+    </Grid>
+</ContentPage>

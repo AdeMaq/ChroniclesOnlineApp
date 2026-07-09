@@ -13,12 +13,11 @@ namespace ChronicleOnline.ViewModels
         Idle,
         Camera,
         Review,
-        Profile 
+        Profile
     }
 
     public class MyPhotoViewModel : INotifyPropertyChanged, IQueryAttributable
     {
-        private bool _isFaceAligned;
         private CaptureState _state = CaptureState.Idle;
         private ImageSource? _capturedImageSource;
         private byte[]? _capturedBytes;
@@ -42,7 +41,7 @@ namespace ChronicleOnline.ViewModels
                     OnPropertyChanged(nameof(IsIdle));
                     OnPropertyChanged(nameof(IsCameraActive));
                     OnPropertyChanged(nameof(IsReview));
-                    OnPropertyChanged(nameof(IsProfileVisible)); // Notify UI about profile view
+                    OnPropertyChanged(nameof(IsProfileVisible));
                 }
             }
         }
@@ -50,21 +49,7 @@ namespace ChronicleOnline.ViewModels
         public bool IsIdle => State == CaptureState.Idle;
         public bool IsCameraActive => State == CaptureState.Camera;
         public bool IsReview => State == CaptureState.Review;
-        public bool IsProfileVisible => State == CaptureState.Profile; // Expose to XAML
-
-        public bool IsFaceAligned
-        {
-            get => _isFaceAligned;
-            set
-            {
-                if (_isFaceAligned != value)
-                {
-                    _isFaceAligned = value;
-                    OnPropertyChanged();
-                    ((Command)CaptureCommand).ChangeCanExecute();
-                }
-            }
-        }
+        public bool IsProfileVisible => State == CaptureState.Profile;
 
         public ImageSource? CapturedImageSource
         {
@@ -85,11 +70,7 @@ namespace ChronicleOnline.ViewModels
         public MyPhotoViewModel()
         {
             TakePhotoCommand = new Command(async () => await RequestPermissionAndStartAsync());
-
-            CaptureCommand = new Command(
-                execute: async () => await CaptureAsync(),
-                canExecute: () => IsFaceAligned);
-
+            CaptureCommand = new Command(async () => await CaptureAsync());
             AcceptCommand = new Command(async () => await AcceptAsync());
             RejectCommand = new Command(RetryCapture);
             CancelCommand = new Command(CancelCapture);
@@ -161,7 +142,6 @@ namespace ChronicleOnline.ViewModels
         {
             _capturedBytes = null;
             CapturedImageSource = null;
-            IsFaceAligned = false;
             State = CaptureState.Idle;
         }
 

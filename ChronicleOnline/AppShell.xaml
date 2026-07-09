@@ -74,10 +74,15 @@
             ContentTemplate="{DataTemplate views:MyProfilePage}"
             Route="Myprofilecontent" />
     </FlyoutItem>
-    <FlyoutItem Title="{extensions:Translate Key=Nav_MyProfile}" Route="MyPhoto">
+    <FlyoutItem Title="My Photo Page" Route="MyPhoto">
         <ShellContent
             ContentTemplate="{DataTemplate views:MyPhotoPage}"
             Route="Myphotocontent" />
+    </FlyoutItem>
+    <FlyoutItem Title="My Practice Photo Page 1" Route="Photo">
+        <ShellContent
+            ContentTemplate="{DataTemplate views:PracticePhotoPage1}"
+            Route="Practicephoto1content" />
     </FlyoutItem>
 
     <FlyoutItem Route="home" FlyoutDisplayOptions="AsMultipleItems">
